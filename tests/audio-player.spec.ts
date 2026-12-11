@@ -1,5 +1,28 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function observeMediaActions(page: Page) {
+  await page.addInitScript(() => {
+    const session = navigator.mediaSession;
+    if (!session) return;
+
+    const handlers = new Map<MediaSessionAction, MediaSessionActionHandler>();
+    const register = session.setActionHandler.bind(session);
+    session.setActionHandler = (action, handler) => {
+      register(action, handler);
+      if (handler) handlers.set(action, handler);
+      else handlers.delete(action);
+    };
+    document.addEventListener("test-media-action", event => {
+      const details = (event as CustomEvent<MediaSessionActionDetails>).detail;
+      handlers.get(details.action)?.(details);
+    });
+  });
+  return (details: MediaSessionActionDetails) =>
+    page.evaluate(details => {
+      document.dispatchEvent(new CustomEvent("test-media-action", { detail: details }));
+    }, details);
+}
 
 test("article audio takes over page playback and responds to media controls", async ({
   page,
@@ -30,22 +53,7 @@ test("article audio takes over page playback and responds to media controls", as
       return route.fulfill({ status: 206, headers, body });
     }
   );
-  await page.addInitScript(() => {
-    const session = navigator.mediaSession;
-    if (!session) return;
-
-    const handlers = new Map<MediaSessionAction, MediaSessionActionHandler>();
-    const register = session.setActionHandler.bind(session);
-    session.setActionHandler = (action, handler) => {
-      register(action, handler);
-      if (handler) handlers.set(action, handler);
-      else handlers.delete(action);
-    };
-    document.addEventListener("test-media-action", event => {
-      const details = (event as CustomEvent<MediaSessionActionDetails>).detail;
-      handlers.get(details.action)?.(details);
-    });
-  });
+  const sendAction = await observeMediaActions(page);
 
   await page.goto("/posts/venturing-into-video-editing/");
   test.skip(
@@ -55,7 +63,7 @@ test("article audio takes over page playback and responds to media controls", as
 
   const play = page.getByRole("button", { name: "Play", exact: true });
   const pause = page.getByRole("button", { name: "Pause", exact: true });
-  const audio = page.locator("audio").first();
+  const audio = page.locator("audio[src]").first();
   await expect(play).toBeVisible();
   await audio.evaluate(element => {
     const other = new Audio((element as HTMLAudioElement).src);
@@ -76,10 +84,6 @@ test("article audio takes over page playback and responds to media controls", as
     .poll(() => page.evaluate(() => navigator.mediaSession.metadata?.title))
     .toBe("From Code to Camera: My Journey into Video Production");
 
-  const sendAction = (details: MediaSessionActionDetails) =>
-    page.evaluate(details => {
-      document.dispatchEvent(new CustomEvent("test-media-action", { detail: details }));
-    }, details);
   await sendAction({ action: "pause" });
   await expect(play).toBeVisible();
   await expect
@@ -96,4 +100,83 @@ test("article audio takes over page playback and responds to media controls", as
   await expect
     .poll(() => page.evaluate(() => navigator.mediaSession.metadata))
     .toBeNull();
+});
+
+test("Phonon streams through a native media session and drains its final audio", async ({
+  page,
+}) => {
+  await page.route("**/_astro/phonon-tts.*.js", route =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `
+        export const PhononTTS = {
+          async load() {
+            return {
+              device: "cpu",
+              dispose() {},
+              async *stream() {
+                const pcm = Float32Array.from(
+                  { length: 2400 },
+                  (_, i) => 0.12 * Math.sin(2 * Math.PI * 440 * i / 24000)
+                );
+                for (let i = 0; i < 65; i++) yield pcm;
+              },
+            };
+          },
+        };
+      `,
+    })
+  );
+  const sendAction = await observeMediaActions(page);
+  await page.goto("/posts/postgresql-ai-agents/");
+  test.skip(
+    !(await page.evaluate(() => {
+      const type = "audio/webm;codecs=opus";
+      return (
+        navigator.mediaSession &&
+        window.MediaSource?.isTypeSupported(type) &&
+        window.MediaRecorder?.isTypeSupported(type)
+      );
+    })),
+    "This browser does not support the native Opus playback path"
+  );
+
+  const player = page.getByRole("region", { name: "Listen to this article" });
+  const audio = player.locator("audio");
+  const listen = player.getByRole("button", { name: "Listen", exact: true });
+  await page.evaluate(() => {
+    const other = new Audio("/learning-ai-era-reactive-proactive-notebooklm.wav");
+    other.id = "other-audio";
+    const button = document.createElement("button");
+    button.textContent = "Play other audio";
+    button.addEventListener("click", () => void other.play());
+    document.body.prepend(button, other);
+  });
+  await page.getByRole("button", { name: "Play other audio" }).click();
+  await expect(page.locator("#other-audio")).toHaveJSProperty("paused", false);
+  await listen.click();
+  await expect.poll(() => audio.evaluate((audio: HTMLAudioElement) => audio.currentTime))
+    .toBeGreaterThan(0.25);
+  await expect
+    .poll(() => page.evaluate(() => navigator.mediaSession.metadata?.title))
+    .toBe(await page.locator("h1").innerText());
+  await expect(page.locator("#other-audio")).toHaveJSProperty("paused", true);
+
+  await sendAction({ action: "pause" });
+  await expect(player.getByRole("button", { name: "Resume" })).toBeVisible();
+  await expect(audio).toHaveJSProperty("paused", true);
+  await sendAction({ action: "play" });
+  await expect(player.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(player.getByRole("status")).toHaveText("Finished reading.", {
+    timeout: 15_000,
+  });
+  await expect.poll(() => page.evaluate(() => navigator.mediaSession.metadata))
+    .toBeNull();
+
+  await listen.click();
+  await expect.poll(() => audio.evaluate((audio: HTMLAudioElement) => audio.currentTime))
+    .toBeGreaterThan(0.25);
+  await sendAction({ action: "stop" });
+  await expect(listen).toBeVisible();
+  await expect(audio).not.toHaveAttribute("src");
 });

@@ -108,7 +108,11 @@ const layoutProps = {
     <!-- Sidebar that moves to top on mobile -->
     <aside class="post-sidebar order-1 lg:order-2 lg:w-80 xl:w-96">
       <div class="sidebar-sticky lg:sticky lg:top-24">
-        {lang === "en" && <ArticleSpeech client:idle title={title} />}
+        {
+          lang === "en" && (
+            <ArticleSpeech client:idle={{ timeout: 1000 }} {title} {author} />
+          )
+        }
         <AudioPlayer client:only="react" {slug} {lang} {title} {author} />
         {
           Array.isArray(llmKeyIdeas) && llmKeyIdeas.length > 0 && (
@@ -213,10 +217,12 @@ const layoutProps = {
   }
   document.addEventListener("scroll", updateScrollProgress);
 
-  /** Attaches links to headings in the document,
+  /** Attaches links to article headings,
    *  allowing sharing of sections easily */
   function addHeadingLinks() {
-    let headings = Array.from(document.querySelectorAll("h2, h3, h4, h5, h6"));
+    const headings = document.querySelectorAll(
+      "#article :is(h2, h3, h4, h5, h6)[id]"
+    );
     for (let heading of headings) {
       heading.classList.add("group");
       let link = document.createElement("a");

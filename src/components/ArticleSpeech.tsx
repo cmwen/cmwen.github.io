@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PhononTTS } from "phonon-tts";
 import { StreamingSpeech } from "@utils/streamingSpeech";
+import { connectAudioMediaSession } from "@utils/audioMediaSession";
 
 /** Read visible prose only; omit diagrams, code, and decorative controls. */
 function articleChunks(title: string): string[] {
@@ -23,7 +24,13 @@ function articleChunks(title: string): string[] {
   );
 }
 
-export default function ArticleSpeech({ title }: { title: string }) {
+export default function ArticleSpeech({
+  title,
+  author,
+}: {
+  title: string;
+  author: string;
+}) {
   const [ready, setReady] = useState(false);
   const [engine, setEngine] = useState("phonon");
   const [speed, setSpeed] = useState(1);
@@ -33,6 +40,8 @@ export default function ArticleSpeech({ title }: { title: string }) {
   const [message, setMessage] = useState("");
   const model = useRef<PhononTTS | null>(null);
   const audio = useRef<StreamingSpeech | null>(null);
+  const mediaElement = useRef<HTMLAudioElement>(null);
+  const disconnectMedia = useRef<(() => void) | undefined>(undefined);
   const controller = useRef<AbortController | null>(null);
   const startupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -47,6 +56,8 @@ export default function ArticleSpeech({ title }: { title: string }) {
     if (startupTimer.current) clearTimeout(startupTimer.current);
     controller.current?.abort();
     controller.current = null;
+    disconnectMedia.current?.();
+    disconnectMedia.current = undefined;
     audio.current?.stop();
     audio.current = null;
     if (utterance.current) window.speechSynthesis?.cancel();
@@ -154,13 +165,27 @@ export default function ArticleSpeech({ title }: { title: string }) {
     }
     setState("loading");
     setMessage("Loading Phonon and its voice model for on-device speech…");
-    // Resume the continuous audio graph inside the click gesture.
-    const player = new StreamingSpeech(24000);
-    player.setRate(rate.current);
-    audio.current = player;
     controller.current = new AbortController();
     const signal = controller.current.signal;
     try {
+      // Resume the continuous audio graph inside the click gesture.
+      const element = mediaElement.current;
+      const player = new StreamingSpeech(24000, element ?? undefined);
+      player.setRate(rate.current);
+      audio.current = player;
+      if (element && player.usesMediaElement) {
+        disconnectMedia.current = connectAudioMediaSession(
+          element,
+          { title, artist: author },
+          {
+            seekable: false,
+            stop: () => {
+              stop();
+              setMessage("");
+            },
+          }
+        ).disconnect;
+      }
       await player.resume();
       const { PhononTTS } = await import("phonon-tts");
       if (id !== generation.current) return;
@@ -215,15 +240,20 @@ export default function ArticleSpeech({ title }: { title: string }) {
     }
   }
 
+  function resumePhonon() {
+    void audio.current?.resume().catch(() => {
+      stop();
+      setMessage("Playback could not resume. Select Listen to restart.");
+    });
+    setState("playing");
+  }
+
   function togglePause() {
     if (state === "paused") {
-      if (engine === "browser") window.speechSynthesis.resume();
-      else
-        void audio.current?.resume().catch(() => {
-          stop();
-          setMessage("Playback could not resume. Select Listen to restart.");
-        });
-      setState("playing");
+      if (engine === "browser") {
+        window.speechSynthesis.resume();
+        setState("playing");
+      } else resumePhonon();
     } else {
       if (engine === "browser") window.speechSynthesis.pause();
       else audio.current?.pause();
@@ -237,6 +267,23 @@ export default function ArticleSpeech({ title }: { title: string }) {
       className="border-skin-line my-4 rounded-lg border p-4"
     >
       <h2 className="font-semibold">Listen to this article</h2>
+      <audio
+        ref={mediaElement}
+        hidden
+        onPlay={() => {
+          if (audio.current?.paused) resumePhonon();
+        }}
+        onPause={event => {
+          if (
+            audio.current &&
+            event.currentTarget.paused &&
+            !event.currentTarget.ended
+          ) {
+            audio.current.pause();
+            setState("paused");
+          }
+        }}
+      />
       <p className="my-2 text-sm">
         Opt in to English narration. Phonon downloads a voice model on first use
         and generates speech on your device. Browser voices depend on your
@@ -346,12 +393,9 @@ export default function ArticleSpeech({ title }: { title: string }) {
         )}
       </div>
       <p role="status" className="mt-2 text-sm">
-        {message ||
-          (state === "paused"
-            ? "Paused"
-            : state === "playing"
-              ? "Reading article"
-              : "")}
+        {state === "paused"
+          ? "Paused"
+          : message || (state === "playing" ? "Reading article" : "")}
       </p>
       {engine === "phonon" && (
         <p className="mt-1 text-sm">

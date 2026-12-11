@@ -1,10 +1,22 @@
 import type { SoundTouchNode } from "@soundtouchjs/audio-worklet";
 import processorUrl from "@soundtouchjs/audio-worklet/processor?url";
+import { SpeechMediaOutput } from "./speechMediaOutput";
+
+const limiterCurve = Float32Array.from({ length: 1025 }, (_, index) => {
+  const sample = index / 512 - 1;
+  const peak = Math.abs(sample);
+  if (peak <= 0.7) return sample;
+  // Keep ordinary speech unchanged after gain and taper loud peaks to ±0.85.
+  const excess = (peak - 0.7) / 0.3;
+  return Math.sign(sample) * (0.7 + 0.15 * excess * (2 - excess));
+});
 
 /** One continuous audio graph; PCM frames never restart a media player. */
 export class StreamingSpeech {
   readonly context = new AudioContext();
   readonly output = this.context.createGain();
+  private limiter = this.context.createWaveShaper();
+  private media?: SpeechMediaOutput;
   private input = this.context.createGain();
   private correction: SoundTouchNode | null = null;
   private nodeClass: typeof SoundTouchNode | null = null;
@@ -23,14 +35,31 @@ export class StreamingSpeech {
   private error: Error | null = null;
   paused = false;
 
-  constructor(private sampleRate: number) {
+  constructor(
+    private sampleRate: number,
+    element?: HTMLAudioElement
+  ) {
     this.input.connect(this.output);
-    this.output.connect(this.context.destination);
+    this.output.gain.value = 1.6;
+    this.limiter.curve = limiterCurve;
+    this.limiter.oversample = "2x";
+    this.output.connect(this.limiter);
+    if (element && SpeechMediaOutput.supported()) {
+      this.media = new SpeechMediaOutput(this.context, this.limiter, element);
+    } else {
+      this.limiter.connect(this.context.destination);
+    }
+  }
+
+  get usesMediaElement() {
+    return Boolean(this.media);
   }
 
   async resume() {
     this.paused = false;
     await this.context.resume();
+    if (this.paused || this.stopped) return;
+    const playback = this.media?.resume();
     if (!this.nodeClass) {
       const { SoundTouchNode } = await import("@soundtouchjs/audio-worklet");
       if (this.stopped) return;
@@ -39,10 +68,13 @@ export class StreamingSpeech {
       this.nodeClass = SoundTouchNode;
       this.route();
     }
+    await playback;
   }
 
   pause() {
+    if (this.paused || this.stopped) return;
     this.paused = true;
+    this.media?.pause();
     void this.context.suspend();
   }
 
@@ -120,6 +152,7 @@ export class StreamingSpeech {
 
   flush() {
     if (!this.pending.length || this.stopped) return;
+    if (!this.started) this.media?.start();
     this.started = true;
     const length = this.pending.reduce((sum, pcm) => sum + pcm.length, 0);
     const buffer = this.context.createBuffer(1, length, this.sampleRate);
@@ -136,21 +169,32 @@ export class StreamingSpeech {
 
   async waitForRoom() {
     while (!this.stopped && this.bufferedSeconds > 10) {
-      if (this.error) throw this.error;
+      this.checkError();
       await new Promise(resolve => setTimeout(resolve, 100));
     }
+    this.checkError();
+  }
+
+  private checkError() {
     if (this.error) throw this.error;
+    if (this.media?.error) throw this.media.error;
   }
 
   async finish() {
     this.flush();
     // Feed silence through the worklet to drain its final processing window.
-    if (!this.stopped && this.rate !== 1)
+    if (!this.stopped && (this.rate !== 1 || this.media))
       this.schedule(
         this.context.createBuffer(1, this.sampleRate / 2, this.sampleRate)
       );
     while (!this.stopped && this.queue.length) {
-      if (this.error) throw this.error;
+      this.checkError();
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    if (this.stopped || !this.media) return;
+    this.media.finish();
+    while (!this.stopped && !this.media.ended) {
+      this.checkError();
       await new Promise(resolve => setTimeout(resolve, 100));
     }
   }
@@ -168,6 +212,8 @@ export class StreamingSpeech {
     this.correction?.disconnect();
     this.input.disconnect();
     this.output.disconnect();
+    this.limiter.disconnect();
+    this.media?.dispose();
     void this.context.close();
   }
 }

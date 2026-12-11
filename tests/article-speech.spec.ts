@@ -134,9 +134,16 @@ for (const speed of [1, 1.5, 2, 0.75]) {
       new URL("../src/utils/streamingSpeech.ts", import.meta.url),
       "utf8"
     );
+    const mediaOutput = await readFile(
+      new URL("../src/utils/speechMediaOutput.ts", import.meta.url),
+      "utf8"
+    );
     const compiled = ts.transpileModule(
-      source
+      mediaOutput.replace("export class", "class") +
+        "\n" +
+        source
         .replace("export class", "class")
+        .replace(/import \{ SpeechMediaOutput \} from [^;]+;/, "")
         .replace(
           /import processorUrl from [^;]+;/,
           'const processorUrl = "/test-soundtouch/soundtouch-processor.js";'

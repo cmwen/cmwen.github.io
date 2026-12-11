@@ -2,7 +2,8 @@ let releaseActiveSession: (() => void) | undefined;
 
 export function connectAudioMediaSession(
   audio: HTMLAudioElement,
-  metadata: MediaMetadataInit
+  metadata: MediaMetadataInit,
+  { stop, seekable = true }: { stop?: () => void; seekable?: boolean } = {}
 ) {
   const session = navigator.mediaSession;
   // Audio Session is available on some browsers but is not in lib.dom yet.
@@ -28,29 +29,38 @@ export function connectAudioMediaSession(
       "stop",
       () => {
         audio.pause();
-        seek(0);
         release();
-      },
-    ],
-    [
-      "seekbackward",
-      ({ seekOffset = 10 }) => seek(audio.currentTime - seekOffset),
-    ],
-    [
-      "seekforward",
-      ({ seekOffset = 10 }) => seek(audio.currentTime + seekOffset),
-    ],
-    [
-      "seekto",
-      ({ seekTime }) => {
-        if (seekTime !== undefined) seek(seekTime);
+        if (stop) stop();
+        else seek(0);
       },
     ],
   ];
+  if (seekable)
+    actions.push(
+      [
+        "seekbackward",
+        ({ seekOffset = 10 }) => seek(audio.currentTime - seekOffset),
+      ],
+      [
+        "seekforward",
+        ({ seekOffset = 10 }) => seek(audio.currentTime + seekOffset),
+      ],
+      [
+        "seekto",
+        ({ seekTime }) => {
+          if (seekTime !== undefined) seek(seekTime);
+        },
+      ]
+    );
   const registeredActions = new Set<MediaSessionAction>();
 
   function updatePosition() {
-    if (releaseActiveSession !== release || !session?.setPositionState) return;
+    if (
+      !seekable ||
+      releaseActiveSession !== release ||
+      !session?.setPositionState
+    )
+      return;
 
     const { duration, currentTime, playbackRate } = audio;
     if (
