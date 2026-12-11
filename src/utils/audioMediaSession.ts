@@ -2,7 +2,8 @@ let releaseActiveSession: (() => void) | undefined;
 
 export function connectAudioMediaSession(
   audio: HTMLAudioElement,
-  metadata: MediaMetadataInit
+  metadata: MediaMetadataInit,
+  onStop?: () => void
 ) {
   const session = navigator.mediaSession;
   // Audio Session is available on some browsers but is not in lib.dom yet.
@@ -28,7 +29,8 @@ export function connectAudioMediaSession(
       "stop",
       () => {
         audio.pause();
-        seek(0);
+        if (onStop) onStop();
+        else seek(0);
         release();
       },
     ],

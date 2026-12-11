@@ -4,8 +4,7 @@ import { connectAudioMediaSession } from "@utils/audioMediaSession";
 
 type AudioPlayerProps = {
   slug: string;
-  title: string;
-  author: string;
+  metadata: MediaMetadataInit;
   lang?: "en" | "zh-hant";
 };
 
@@ -13,8 +12,7 @@ const PLAYBACK_SPEED_KEY = "audio-playback-speed";
 
 export default function AudioPlayer({
   slug,
-  title,
-  author,
+  metadata,
   lang = "en",
 }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -69,10 +67,7 @@ export default function AudioPlayer({
     (audio: HTMLAudioElement | null) => {
       if (!audio) return;
       audioRef.current = audio;
-      const controls = connectAudioMediaSession(audio, {
-        title,
-        artist: author,
-      });
+      const controls = connectAudioMediaSession(audio, metadata);
       mediaControls.current = controls;
 
       return () => {
@@ -81,7 +76,7 @@ export default function AudioPlayer({
         audioRef.current = null;
       };
     },
-    [title, author]
+    [metadata]
   );
 
   const updateDuration = (event: React.SyntheticEvent<HTMLAudioElement>) => {
@@ -128,13 +123,13 @@ export default function AudioPlayer({
   if (availableAudioUrl !== audioUrl) return null;
 
   return (
-    <div className="mb-6 rounded-lg border border-skin-line bg-skin-card p-4">
+    <div className="border-skin-line bg-skin-card mb-6 rounded-lg border p-4">
       <div className="flex items-start gap-3">
         <span aria-hidden className="text-2xl">
           🎧
         </span>
         <div className="flex-1">
-          <h3 className="m-0 text-base font-semibold text-skin-accent">
+          <h3 className="text-skin-accent m-0 text-base font-semibold">
             {lang === "zh-hant" ? "音訊版本" : "Audio Version"}
           </h3>
           <p className="mt-1 text-xs opacity-70">
@@ -162,7 +157,7 @@ export default function AudioPlayer({
             <div className="flex items-center gap-3">
               <button
                 onClick={togglePlayPause}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-skin-accent text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-skin-accent focus:ring-offset-2"
+                className="bg-skin-accent focus:ring-skin-accent flex h-10 w-10 items-center justify-center rounded-full text-white hover:opacity-90 focus:ring-2 focus:ring-offset-2 focus:outline-none"
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
                 {isPlaying ? (
@@ -209,7 +204,7 @@ export default function AudioPlayer({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="playback-speed"
-                className="text-sm opacity-80 whitespace-nowrap"
+                className="text-sm whitespace-nowrap opacity-80"
               >
                 {lang === "zh-hant" ? "播放速度" : "Speed"}
               </label>
@@ -217,7 +212,7 @@ export default function AudioPlayer({
                 id="playback-speed"
                 value={playbackSpeed.toString()}
                 onChange={handleSpeedChange}
-                className="rounded-md border border-skin-line bg-skin-fill px-2 py-1 text-sm focus:border-skin-accent focus:outline-none focus:ring-1 focus:ring-skin-accent"
+                className="border-skin-line bg-skin-fill focus:border-skin-accent focus:ring-skin-accent rounded-md border px-2 py-1 text-sm focus:ring-1 focus:outline-none"
               >
                 <option value="0.5">0.5×</option>
                 <option value="0.75">0.75×</option>

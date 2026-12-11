@@ -1,3 +1,4 @@
+import { playBuffered } from "@utils/bufferedNarration";
 import { useEffect, useRef, useState } from "react";
 import type { PhononTTS } from "phonon-tts";
 import { StreamingSpeech } from "@utils/streamingSpeech";
@@ -23,7 +24,13 @@ function articleChunks(title: string): string[] {
   );
 }
 
-export default function ArticleSpeech({ title }: { title: string }) {
+export default function ArticleSpeech({
+  title,
+  metadata,
+}: {
+  title: string;
+  metadata: MediaMetadataInit;
+}) {
   const [ready, setReady] = useState(false);
   const [engine, setEngine] = useState("phonon");
   const [speed, setSpeed] = useState(1);
@@ -32,6 +39,7 @@ export default function ArticleSpeech({ title }: { title: string }) {
   );
   const [message, setMessage] = useState("");
   const model = useRef<PhononTTS | null>(null);
+  const buffered = useRef<HTMLAudioElement | null>(null);
   const audio = useRef<StreamingSpeech | null>(null);
   const controller = useRef<AbortController | null>(null);
   const startupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -47,6 +55,8 @@ export default function ArticleSpeech({ title }: { title: string }) {
     if (startupTimer.current) clearTimeout(startupTimer.current);
     controller.current?.abort();
     controller.current = null;
+    buffered.current?.remove();
+    buffered.current = null;
     audio.current?.stop();
     audio.current = null;
     if (utterance.current) window.speechSynthesis?.cancel();
@@ -155,13 +165,22 @@ export default function ArticleSpeech({ title }: { title: string }) {
     setState("loading");
     setMessage("Loading Phonon and its voice model for on-device speech…");
     // Resume the continuous audio graph inside the click gesture.
-    const player = new StreamingSpeech(24000);
-    player.setRate(rate.current);
-    audio.current = player;
+    if (engine === "buffered") {
+      const element = new Audio();
+      element.hidden = true;
+      element.defaultPlaybackRate = rate.current;
+      document.body.append(element);
+      buffered.current = element;
+    } else {
+      const player = new StreamingSpeech(24000);
+      player.setRate(rate.current);
+      audio.current = player;
+    }
     controller.current = new AbortController();
     const signal = controller.current.signal;
     try {
-      await player.resume();
+      const player = audio.current;
+      if (player) await player.resume();
       const { PhononTTS } = await import("phonon-tts");
       if (id !== generation.current) return;
       const tts = await PhononTTS.load({
@@ -186,21 +205,39 @@ export default function ArticleSpeech({ title }: { title: string }) {
         `Buffering speech (${tts.device === "webgpu" ? "WebGPU" : "CPU"})…`
       );
       const stream = tts.stream(chunks.join(" "), { signal });
-      for await (const pcm of stream) {
-        if (id !== generation.current) return;
-        player.append(pcm);
-        if (!player.paused && player.bufferedSeconds >= 2) {
-          setState("playing");
-          setMessage(
-            `Reading article (${tts.device === "webgpu" ? "WebGPU" : "CPU"})`
-          );
+      if (buffered.current) {
+        await playBuffered(
+          buffered.current,
+          stream,
+          metadata,
+          signal,
+          () => {
+            stop();
+            setMessage("");
+          },
+          next => {
+            if (id !== generation.current) return;
+            setState(next);
+            setMessage(next === "loading" ? "Buffering speech…" : "");
+          }
+        );
+      } else if (player) {
+        for await (const pcm of stream) {
+          if (id !== generation.current) return;
+          player.append(pcm);
+          if (!player.paused && player.bufferedSeconds >= 2) {
+            setState("playing");
+            setMessage(
+              `Reading article (${tts.device === "webgpu" ? "WebGPU" : "CPU"})`
+            );
+          }
+          await player.waitForRoom();
         }
-        await player.waitForRoom();
+        if (id !== generation.current) return;
+        player.flush();
+        setState(current => (current === "paused" ? current : "playing"));
+        await player.finish();
       }
-      if (id !== generation.current) return;
-      player.flush();
-      setState(current => (current === "paused" ? current : "playing"));
-      await player.finish();
       if (id === generation.current) {
         stop();
         setMessage("Finished reading.");
@@ -219,13 +256,16 @@ export default function ArticleSpeech({ title }: { title: string }) {
     if (state === "paused") {
       if (engine === "browser") window.speechSynthesis.resume();
       else
-        void audio.current?.resume().catch(() => {
-          stop();
-          setMessage("Playback could not resume. Select Listen to restart.");
-        });
+        void (buffered.current?.play() ?? audio.current?.resume())?.catch(
+          () => {
+            stop();
+            setMessage("Playback could not resume. Select Listen to restart.");
+          }
+        );
       setState("playing");
     } else {
       if (engine === "browser") window.speechSynthesis.pause();
+      else if (buffered.current) buffered.current.pause();
       else audio.current?.pause();
       setState("paused");
     }
@@ -255,6 +295,7 @@ export default function ArticleSpeech({ title }: { title: string }) {
             }}
           >
             <option value="phonon">Phonon (on device)</option>
+            <option value="buffered">Phonon (media controls)</option>
             <option value="browser">Browser TTS</option>
           </select>
         </label>
@@ -279,7 +320,7 @@ export default function ArticleSpeech({ title }: { title: string }) {
             </select>
           </label>
         )}
-        {engine === "phonon" && (
+        {engine !== "browser" && (
           <label>
             Processing{" "}
             <select
@@ -306,6 +347,10 @@ export default function ArticleSpeech({ title }: { title: string }) {
               rate.current = next;
               setSpeed(next);
               audio.current?.setRate(next);
+              if (buffered.current) {
+                buffered.current.defaultPlaybackRate = next;
+                buffered.current.playbackRate = next;
+              }
             }}
           >
             {[0.75, 1, 1.25, 1.5, 1.75, 2].map(value => (
@@ -353,6 +398,12 @@ export default function ArticleSpeech({ title }: { title: string }) {
               ? "Reading article"
               : "")}
       </p>
+      {engine === "buffered" && (
+        <p className="mt-1 text-sm">
+          Buffers narration for lock-screen controls. Playback may pause between
+          segments.
+        </p>
+      )}
       {engine === "phonon" && (
         <p className="mt-1 text-sm">
           Speech streams as it is generated. WebGPU may help on some devices.

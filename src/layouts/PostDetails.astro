@@ -38,6 +38,13 @@ const {
   tags,
   llmKeyIdeas,
 } = post.data;
+const media = post.data.media;
+const metadata = {
+  title: media?.title ?? title,
+  artist: media?.artist ?? author,
+  album: media?.album ?? SITE.title,
+  artwork: [{ src: media?.artwork ?? "/favicon.png" }],
+};
 
 const { Content } = await render(post);
 const slug = getPostSlug(post);
@@ -108,8 +115,8 @@ const layoutProps = {
     <!-- Sidebar that moves to top on mobile -->
     <aside class="post-sidebar order-1 lg:order-2 lg:w-80 xl:w-96">
       <div class="sidebar-sticky lg:sticky lg:top-24">
-        {lang === "en" && <ArticleSpeech client:idle title={title} />}
-        <AudioPlayer client:only="react" {slug} {lang} {title} {author} />
+        {lang === "en" && <ArticleSpeech client:idle {title} {metadata} />}
+        <AudioPlayer client:only="react" {slug} {lang} {metadata} />
         {
           Array.isArray(llmKeyIdeas) && llmKeyIdeas.length > 0 && (
             <ChatLink

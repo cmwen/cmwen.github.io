@@ -222,3 +222,21 @@ apply to the next passage. Browser voices may depend on online services provided
 by the device. Stop, navigation, and unmount release playback and the model.
 
 API reference: <https://github.com/gradium-ai/xn-ptts/tree/main/ptts-wasm/js#api>.
+
+### Post media controls
+
+The podcast player and **Phonon (media controls)** use the post title, post author,
+site title and existing 512 × 512 site icon by default. Override any field in
+the post frontmatter. These settings only affect media metadata.
+
+```yaml
+media:
+  title: "A shorter listening title"
+  artist: "Narrator name"
+  album: "Series name"
+  artwork: "/covers/example.jpg"
+```
+
+Supply an existing square image using a site-root path (for example,
+`public/covers/example.jpg` becomes `/covers/example.jpg`) or an HTTPS URL.
+Omit `artwork` to use `/favicon.png`. No cover is generated.

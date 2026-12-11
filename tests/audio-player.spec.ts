@@ -97,3 +97,32 @@ test("article audio takes over page playback and responds to media controls", as
     .poll(() => page.evaluate(() => navigator.mediaSession.metadata))
     .toBeNull();
 });
+
+test("buffered Phonon shares the post title and site artwork across segments", async ({ page }) => {
+  await page.route(/phonon-tts.*\.js/, route => route.fulfill({
+    contentType: "application/javascript",
+    body: `export const PhononTTS = { load: async () => ({
+      dispose() {},
+      async *stream() { yield new Float32Array(24000 * 14).fill(0.01); }
+    }) };`,
+  }));
+  await page.goto("/posts/venturing-into-video-editing/");
+  test.skip(!(await page.evaluate(() => Boolean(navigator.mediaSession))));
+  const region = page.getByRole("region", { name: "Listen to this article" });
+  const listen = region.getByRole("button", { name: "Listen", exact: true });
+  await expect(listen).toBeEnabled();
+  await region.getByLabel("Voice engine").selectOption("buffered");
+  await listen.click();
+  const audio = page.locator("audio[hidden][src^='blob:']");
+  for (const duration of [10, 4]) {
+    await expect(audio).toHaveJSProperty("duration", duration);
+    await expect.poll(() => page.evaluate(() => {
+      const meta = navigator.mediaSession.metadata;
+      return [meta?.title, meta?.album, meta?.artwork[0]?.src];
+    })).toEqual(["From Code to Camera: My Journey into Video Production", "Min Wen", new URL("/favicon.png", page.url()).href]);
+    if (duration === 10) await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 9.9; });
+  }
+  await region.getByRole("button", { name: "Stop" }).click();
+  await expect(audio).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => navigator.mediaSession.metadata)).toBeNull();
+});

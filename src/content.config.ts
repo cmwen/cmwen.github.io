@@ -46,6 +46,19 @@ const blog = defineCollection({
       translatedFrom: z.string().optional(),
       baseSlug: z.string().optional(),
       author: z.string().default(SITE.author),
+      media: z
+        .object({
+          title: z.string().trim().min(1).optional(),
+          artist: z.string().trim().min(1).optional(),
+          album: z.string().trim().min(1).optional(),
+          artwork: z
+            .union([
+              z.string().regex(/^\/(?![\/\\]).+/),
+              z.url({ protocol: /^https$/ }),
+            ])
+            .optional(),
+        })
+        .optional(),
       pubDatetime: z.date(),
       modDatetime: z.date().optional().nullable(),
       title: z.string(),
