@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Narration test · Min’s Blog</title>
+  </head>
+  <body>
+    <main>
+      <small>MIN’S BLOG / AUDIO LAB</small>
+      <h1>Narration test</h1>
+      <p>
+        Start with the recording. For each test, lock the screen and check the
+        title, pause and resume. For queued audio, listen across a segment
+        change.
+      </p>
+      <div id="tests">
+        <button value="Recording">1 · Hosted recording</button>
+        <button value="WAV">2 · Local WAV (30 s)</button>
+        <button value="Queue">3 · WAV queue (3 min)</button>
+        <button value="Speech">4 · Buffered Phonon</button>
+      </div>
+      <p>
+        WAV tests play soft tones. Phonon downloads a voice model on first use
+        and reads a repeating sample on this device.
+      </p>
+      <strong role="status" id="status">Ready</strong>
+      <audio controls></audio>
+      <button id="stop">Stop</button>
+      <button id="copy">Copy log</button>
+      <pre></pre>
+    </main>
+  </body>
+</html>
+<style>
+  body {
+    font: 1rem/1.5 system-ui;
+    background: #f4f6f3;
+    color: #162923;
+    margin: 0;
+  }
+  main {
+    max-width: 38rem;
+    margin: auto;
+    padding: 2rem 1rem;
+  }
+  small {
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #246453;
+  }
+  h1 {
+    margin: 0.3rem 0;
+  }
+  #tests {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+  button {
+    font: inherit;
+    padding: 0.75rem 1rem;
+    border: 1px solid #126350;
+    color: #126350;
+    border-radius: 0.6rem;
+    background: white;
+    cursor: pointer;
+  }
+  #tests button {
+    background: #126350;
+    color: white;
+    text-align: left;
+  }
+  button:active {
+    opacity: 0.75;
+  }
+  audio {
+    display: block;
+    width: 100%;
+    margin: 1rem 0;
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #162923;
+    color: #d7efe3;
+    padding: 1rem;
+    border-radius: 0.6rem;
+    max-height: 20rem;
+    overflow: auto;
+  }
+</style>
+<script>
+  import "../scripts/media-test";
+</script>
