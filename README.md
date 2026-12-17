@@ -201,7 +201,7 @@ Made with 🤍 by [Sat Naing](https://satnaing.dev) 👨🏻‍💻 and [contrib
 ### Article narration
 
 English posts offer opt-in **Listen to this article** controls, separate from podcast
-recordings. `phonon-tts` 0.6.0 is imported only after Listen is selected; its worker
+recordings. `phonon-tts` 0.9.0 is imported only after Listen is selected; its worker
 and WebAssembly generate audio locally. The default English Phonon 31m model is
 downloaded from Hugging Face on first use and cached by the package. No article
 text is sent to a speech API. Model downloads require connectivity on first use.

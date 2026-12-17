@@ -42,8 +42,8 @@ importers:
         specifier: ^11.15.0
         version: 11.15.0
       phonon-tts:
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.9.0
+        version: 0.9.0
       remark-collapse:
         specifier: ^0.1.2
         version: 0.1.2
@@ -156,8 +156,8 @@ packages:
   '@soundtouchjs/worklet-base@2.1.1':
     resolution: {integrity: sha512-H/QMyW8yB91WX1CVSVCeOXNPdv1m71Zi0KQlvcX3f+159GNUo8kckmXV0cHpni9SCqVhCHMS/lapbBKl4tc6nQ==}
 
-  phonon-tts@0.6.0:
-    resolution: {integrity: sha512-e0laQ2j9CRkTuio+t+ySlGpq7hqPYnPp9VREzvVaHGCj0yglql6TPyT5M0j9hSpq+p/OFB6OeIOGxl4s+OMwSw==}
+  phonon-tts@0.9.0:
+    resolution: {integrity: sha512-L0oS+PLyrA9zBRH6vNXIxt94zBZYZLGzZmM8Ed8pBfCnkaGo6xZr0JvHBWdu/dP1uU0U65da1AkY/+fBS9Qsqg==}
 
   '@antfu/install-pkg@1.1.0':
     resolution: {integrity: sha512-MGQsmw10ZyI+EJo45CdSER4zEb+p31LpDAFp2Z3gkSd1yqVZGi0Ebx++YTEMonJy4oChEMLsxZ64j8FH6sSqtQ==}
@@ -4205,7 +4205,7 @@ snapshots:
     dependencies:
       '@soundtouchjs/core': 2.1.1
 
-  phonon-tts@0.6.0: {}
+  phonon-tts@0.9.0: {}
 
   '@antfu/install-pkg@1.1.0':
     dependencies:
