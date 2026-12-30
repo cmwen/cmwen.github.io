@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
-test("article audio takes over page playback and responds to media controls", async ({
+test("article audio takes over page playback and responds to media controls", { tag: "@audio-playback" }, async ({
   page,
 }) => {
   const recording = await readFile(
@@ -98,7 +98,7 @@ test("article audio takes over page playback and responds to media controls", as
     .toBeNull();
 });
 
-test("buffered Phonon shares the post title and site artwork across segments", async ({ page }) => {
+test("buffered Phonon shares the post title and site artwork across segments", { tag: "@audio-playback" }, async ({ page }) => {
   await page.route(/phonon-tts.*\.js/, route => route.fulfill({
     contentType: "application/javascript",
     body: `export const PhononTTS = { load: async () => ({

@@ -21,6 +21,7 @@ test("diagrams load on mobile and after locale navigation", async ({ page }) => 
   await diagram.scrollIntoViewIfNeeded();
   await expect(diagram.locator("svg")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Open Menu", exact: true }).click();
   await page.getByRole("link", { name: "中文", exact: true }).click();
   await expect(page.locator("h1")).toHaveText("資訊圖表");
   await diagram.scrollIntoViewIfNeeded();
@@ -31,7 +32,7 @@ test("diagrams load on mobile and after locale navigation", async ({ page }) => 
 
 test("the blog infographic follows the site font and light/dark palette", async ({ page }) => {
   await page.goto("/posts/a-small-esp32-board-and-opportunity-ai/");
-  await expect(page.getByRole("heading", { name: "A Small ESP32 Board and the Opportunity AI Opens Up", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My ESP32 Project: Building Something I Didn't Think I Could", exact: true })).toBeVisible();
   const infographic = page.getByRole("region", { name: "A small board opens a new field" });
   const anchor = infographic.locator("h2 .heading-link");
   await expect(anchor).toHaveAttribute("href", "#infographic-a-small-board-opens-a-new-field-heading-0");

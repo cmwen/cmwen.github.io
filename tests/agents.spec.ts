@@ -24,12 +24,4 @@ test.describe('Agents page', () => {
     await page.goto('/toolbox/agents/');
     expect(errors).toEqual([]);
   });
-
-  test.fixme('Provider selection persists across reload', async ({ page }) => {
-    // TODO: Enable after stabilizing client-hydrated UI in headless tests
-  });
-
-  test.fixme('Launching ChatGPT opens a popup (deep link)', async ({ page }) => {
-    // TODO: Enable after stabilizing client-hydrated UI in headless tests
-  });
 });

@@ -1,0 +1,18 @@
+---
+import type { Project } from "@data/projects";
+interface Props {
+  id: string;
+  project: Project;
+}
+const { id, project } = Astro.props;
+---
+
+<h3 {id} class="text-lg font-semibold">
+  <a
+    class="text-skin-accent hover:underline"
+    href={project.link}
+    target="_blank"
+    rel="noopener noreferrer">{project.title}</a
+  >
+</h3>
+<p class="mt-1 text-sm text-skin-muted">{project.description}</p>

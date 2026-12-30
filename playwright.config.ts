@@ -41,6 +41,9 @@ export default defineConfig({
 
     {
       name: 'firefox',
+      // Headless Firefox on Actions stalls during audio initialization or playback.
+      // Keep mocked speech controls here and exercise live audio on Chromium and WebKit.
+      grepInvert: /@audio-playback/,
       use: { ...devices['Desktop Firefox'] },
     },
 

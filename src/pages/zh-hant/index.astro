@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { introductions } from "@data/introductions";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
@@ -55,9 +56,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         <span class="sr-only">RSS Feed</span>
       </a>
 
-      <p class="my-2">
-        積極主動的技術主管，善於主導與推動成果。熱衷於分享知識、提升生產力並啟發他人；以務實的方式解題、打造高效解法，重視團隊透明溝通。樂於迎接挑戰並持續優化流程。
-      </p>
+      <p class="my-2">{introductions[lang]}</p>
     </section>
 
     <Hr />

@@ -1,4 +1,6 @@
 ---
+import ProjectHeading from "@components/ProjectHeading.astro";
+import { projects } from "@data/projects";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
@@ -10,6 +12,7 @@ import { messages } from "@i18n/dict";
 const lang: Locale = Astro.url.pathname.startsWith("/zh-hant/")
   ? "zh-hant"
   : defaultLocale;
+const catalog = projects(lang);
 const t = messages[lang];
 const title = t.nav.portfolio;
 const description =
@@ -30,25 +33,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <Header activeNav="portfolio" {lang} />
   <Main pageTitle={title} pageDesc={description}>
     <section class="mb-8 space-y-5">
-      <h2 class="mb-2 text-2xl font-semibold tracking-wide">Embedded devices</h2>
+      <h2 class="mb-2 text-2xl font-semibold tracking-wide">
+        Embedded devices
+      </h2>
       <div class="rounded-md border border-skin-line bg-skin-card p-4">
-        <h3 class="text-lg font-semibold">
-          <a
-            class="text-skin-accent hover:underline"
-            href="https://cmwen.dev/FNK0104B/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            FNK0104B — ESP32-S3 firmware lab
-          </a>
-        </h3>
-        <p class="mt-1 text-sm text-skin-muted">
-          An AI-assisted project turning a Freenove touchscreen board into
-          useful personal gadgets. Independent display, touch, networking, and
-          audio experiments support a Codex desk monitor for usage and agent
-          activity, with voice controls. The field guide records setup, device
-          verification, and remaining checks.
-        </p>
+        <ProjectHeading id="FNK0104B" project={catalog["FNK0104B"]} />
         <div class="mt-2 text-sm">
           <span class="font-medium">Tech stack:</span>
           <ul class="mt-1 list-disc pl-5">
@@ -75,26 +64,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </div>
     </section>
 
-
     <section class="space-y-5">
       <h2 class="mb-2 text-2xl font-semibold tracking-wide">
         {t.portfolio.sections.pwa}
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/learn-japanese/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.japaneseLearningSuffix}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.japaneseDescription}
-          </p>
+          <ProjectHeading
+            id="learn-japanese"
+            project={catalog["learn-japanese"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -114,19 +93,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/text-editor-pwa/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.textEditorSuffix}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.textEditorDescription}
-          </p>
+          <ProjectHeading
+            id="text-editor-pwa"
+            project={catalog["text-editor-pwa"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -146,21 +116,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/project-initiator"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              project-initiator — repository bootstrapper
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            A small utility and set of templates to quickly scaffold new
-            projects with sensible defaults (TS, linting, CI, and basic project
-            structure).
-          </p>
+          <ProjectHeading
+            id="project-initiator"
+            project={catalog["project-initiator"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -180,19 +139,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/podcast-pwa/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.podcastWipSuffix}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.podcastDescription}
-          </p>
+          <ProjectHeading id="podcast-pwa" project={catalog["podcast-pwa"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -216,22 +163,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/home-energy-simulator/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Home Energy Simulator
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            An interactive educational tool for learning about and simulating
-            residential electrical systems. Includes system design, load
-            calculations, scenarios, educational protocols, and energy
-            efficiency strategies with shareable configurations.
-          </p>
+          <ProjectHeading
+            id="home-energy-simulator"
+            project={catalog["home-energy-simulator"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -253,22 +188,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/novated-lease-calculator/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Novated Lease Calculator
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            A comprehensive Progressive Web App for learning about and
-            calculating novated leases in Australia. Features interactive
-            calculations, tax savings estimates, official resource links, and
-            strong educational disclaimers with dark/light theme support.
-          </p>
+          <ProjectHeading
+            id="novated-lease-calculator"
+            project={catalog["novated-lease-calculator"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -297,19 +220,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.dev/FNK0104B/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              FNK0104B
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.fnk0104bDescription}
-          </p>
+          <ProjectHeading
+            id="FNK0104B-summary"
+            project={catalog["FNK0104B-summary"]}
+          />
         </div>
       </div>
     </section>
@@ -320,21 +234,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/github-dashboard/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub Dashboard
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            A static GitHub dashboard PWA for project control, with mock data
-            for GitHub Pages deployments and optional live GitHub API access
-            through Octokit when a token is available.
-          </p>
+          <ProjectHeading
+            id="github-dashboard"
+            project={catalog["github-dashboard"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -355,21 +258,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/ai-portfolio/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              AI Portfolio
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            A media-first side portfolio for AI-generated works, experiments,
-            and progress records, with typed content metadata and static GitHub
-            Pages delivery.
-          </p>
+          <ProjectHeading id="ai-portfolio" project={catalog["ai-portfolio"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -390,21 +279,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/locallink/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LocalLink
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            A local-first orchestration dashboard and MCP server for a single
-            developer workstation, helping local tools and AI agents inspect
-            config, allocate ports, and trigger lifecycle actions.
-          </p>
+          <ProjectHeading id="locallink" project={catalog["locallink"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -432,19 +307,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://www.npmjs.com/package/@cmwen/todo-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.todoMultimode}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.todoDescription}
-          </p>
+          <ProjectHeading id="todo-app" project={catalog["todo-app"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -466,22 +329,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://www.npmjs.com/package/@cmwen/sdlc-agents"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @cmwen/sdlc-agents — Agentic SDLC Framework
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            A lightweight, role-based Agentic SDLC framework where specialized
-            AI agents collaborate to deliver software with strong traceability
-            and human oversight. Includes seven specialized agents: Research,
-            Vision, Product, Design, Execution, QA, and Governance.
-          </p>
+          <ProjectHeading id="sdlc-agents" project={catalog["sdlc-agents"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -510,19 +358,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://www.npmjs.com/package/@cmwen/min-kb-mcp"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.minKbSuffix}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.minKbDescription}
-          </p>
+          <ProjectHeading id="min-kb-mcp" project={catalog["min-kb-mcp"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -543,19 +379,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://www.npmjs.com/package/@cmwen/min-n8n-mcp"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.minN8nSuffix}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.minN8nDescription}
-          </p>
+          <ProjectHeading id="min-n8n-mcp" project={catalog["min-n8n-mcp"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -583,19 +407,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/own-browse"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.ownBrowseTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.ownBrowseDescription}
-          </p>
+          <ProjectHeading id="own-browse" project={catalog["own-browse"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -623,21 +435,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/min-webview-browser"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              min WebView Browser
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            An experimental native macOS browser shell that strips back
-            conventional browser chrome and keeps Spaces, tab groups, pinned
-            pages, follow-ups, and LLM workspaces in a persistent side panel.
-          </p>
+          <ProjectHeading
+            id="min-webview-browser"
+            project={catalog["min-webview-browser"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -658,19 +459,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/private-chat-hub-tauri"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.privateChatHubDesktopTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.privateChatHubDesktopDescription}
-          </p>
+          <ProjectHeading
+            id="private-chat-hub-tauri"
+            project={catalog["private-chat-hub-tauri"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -699,19 +491,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/quick-log-app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.quickLogTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.quickLogDescription}
-          </p>
+          <ProjectHeading
+            id="quick-log-app"
+            project={catalog["quick-log-app"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
 
@@ -748,19 +531,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/prompt-loop-app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.promptLoopTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.promptLoopDescription}
-          </p>
+          <ProjectHeading
+            id="prompt-loop-app"
+            project={catalog["prompt-loop-app"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -802,19 +576,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/read-forge-app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.readForgeTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.readForgeDescription}
-          </p>
+          <ProjectHeading
+            id="read-forge-app"
+            project={catalog["read-forge-app"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -856,21 +621,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/stash-it-app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Stash It — Local-first save-it-later for Android
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            A privacy-first, local-first Android app for saving articles and
-            reading them offline. Features a clean reader view, tagging,
-            full-text search, archives, favorites, and export to JSON.
-          </p>
+          <ProjectHeading id="stash-it-app" project={catalog["stash-it-app"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -901,24 +652,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
           </p>
         </div>
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/private-chat-hub"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Private Chat Hub — Universal AI Chat Platform
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            A universal Android chat application supporting the full spectrum of
-            AI models: on-device models for privacy (LiteRT), self-hosted Ollama
-            for control, and cloud APIs (OpenAI, Anthropic, Google AI) for
-            convenience. Features offline capability, web search with source
-            references, conversation management, project workspaces, vision
-            support, and smart fallbacks.
-          </p>
+          <ProjectHeading
+            id="private-chat-hub"
+            project={catalog["private-chat-hub"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -942,19 +679,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/gamify-tax-deduction"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.gamifyTaxTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.gamifyTaxDescription}
-          </p>
+          <ProjectHeading
+            id="gamify-tax-deduction"
+            project={catalog["gamify-tax-deduction"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -975,19 +703,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/every-pay-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.everyPayAppTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.everyPayAppDescription}
-          </p>
+          <ProjectHeading
+            id="every-pay-app"
+            project={catalog["every-pay-app"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">

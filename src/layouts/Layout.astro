@@ -1,4 +1,5 @@
 ---
+import Explorer from "@components/Explorer.astro";
 import { SITE } from "@config";
 import { defaultLocale, toHtmlLang, type Locale } from "@i18n/config";
 import "@styles/base.css";
@@ -147,6 +148,7 @@ const webMCPPageContextJson = webMCPPageContext
   </head>
   <body>
     <ContentConstellation />
+    <Explorer {lang} />
     <div id="site-content">
       <slot />
     </div>

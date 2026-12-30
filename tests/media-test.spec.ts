@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("recording and generated audio share one player and release the session", async ({
+test("recording and generated audio share one player and release the session", { tag: "@audio-playback" }, async ({
   page,
 }) => {
   await page.goto("/media-test/");

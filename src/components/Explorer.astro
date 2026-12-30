@@ -1,0 +1,123 @@
+---
+import { introductions } from "@data/introductions";
+import type { Locale } from "@i18n/config";
+import { messages } from "@i18n/dict";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const zh = lang === "zh-hant";
+const t = messages[lang];
+const prefix = zh ? "/zh-hant/" : "/";
+---
+
+<div id="spatial" data-lang={lang} data-prefix={prefix} hidden>
+  <div class="dock">
+    <button id="focus-read" hidden>{zh ? "專注閱讀" : "Focus"}</button>
+    <button id="explore">{zh ? "探索" : "Explore"} →</button>
+  </div>
+  <dialog
+    data-intro={introductions[lang]}
+    id="world"
+    aria-label={zh ? "空間導覽" : "Spatial navigation"}
+  >
+    <div class="bar">
+      <a class="wordmark" href={prefix}
+        ><svg
+          width="29"
+          height="32"
+          viewBox="0 0 30 34"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          ><path
+            d="M15 2 28 9.5v15L15 32 2 24.5v-15Z M2 9.5 15 17l13-7.5M15 17v15M9 13v7l6 4 6-4v-7"
+          ></path></svg
+        >cmwen.dev</a
+      >
+      <div class="tabs">
+        <button id="lab" aria-pressed="true"
+          >{zh ? "工程實驗室" : "Engineering Lab"}</button
+        >
+        <button id="graph" aria-pressed="false"
+          >{zh ? "知識星座" : "Constellation"}</button
+        >
+      </div>
+      <select id="renderer" aria-label={zh ? "顯示模式" : "Renderer"}>
+        <option value="auto">{zh ? "自動" : "Auto"}</option>
+        <option value="html">HTML</option>
+        <option value="lite">{zh ? "輕量" : "Lightweight"}</option>
+        <option value="immersive">{zh ? "沉浸式" : "Immersive"} 3D</option>
+      </select>
+      <button id="leave">{zh ? "返回網頁" : "Classic site"} →</button>
+    </div>
+    <div class="field">
+      <div class="viewport">
+        <div id="surface"></div>
+        <div class="identity">
+          <small
+            ><i></i> MIN WEN &nbsp; / &nbsp; {
+              zh ? "技術主管" : "TECH LEAD"
+            }</small
+          >
+          <strong id="view-name">{zh ? "工程實驗室" : "Engineering Lab"}</strong
+          >
+          <span id="status" role="status"></span>
+        </div>
+        <div class="tools">
+          {
+            [
+              ["left", "↶", zh ? "向左旋轉" : "Rotate left"],
+              ["right", "↷", zh ? "向右旋轉" : "Rotate right"],
+              ["in", "+", zh ? "放大" : "Zoom in"],
+              ["out", "−", zh ? "縮小" : "Zoom out"],
+              ["reset", "⌖", zh ? "重設" : "Reset view"],
+            ].map(([action, symbol, label]) => (
+              <button data-camera={action} title={label} aria-label={label}>
+                {symbol}
+              </button>
+            ))
+          }
+        </div>
+        <div class="hint">
+          {
+            zh
+              ? "拖曳旋轉 · 捲動縮放 · 右鍵平移"
+              : "Drag to rotate   ·   Scroll to zoom   ·   Right-drag to pan"
+          }
+        </div>
+      </div>
+      <section class="drawer" hidden>
+        <div class="heading">
+          <strong id="section-name" tabindex="-1"></strong><button
+            id="close-panel"
+            aria-label={zh ? "關閉" : "Close panel"}>×</button
+          >
+        </div>
+        <div class="filters">
+          <input
+            type="search"
+            id="query"
+            placeholder={zh ? "搜尋文章與作品" : "Search articles & projects"}
+            aria-label={t.nav.searchAria}
+          />
+          <select id="topic" aria-label={zh ? "主題" : "Topic"}
+            ><option value="">{zh ? "所有主題" : "All topics"}</option></select
+          >
+        </div>
+        <div id="details" aria-live="polite"></div>
+        <div id="results"></div>
+      </section>
+    </div>
+    <div class="foot">
+      <span id="quality"></span>
+      <a href={prefix + "posts/"}>{t.nav.posts}</a>
+      <a href={prefix + "portfolio/"}>{t.nav.portfolio}</a>
+      <a href={prefix + "toolbox/"}>{t.nav.toolbox}</a>
+      <a href={prefix + "search/"}>{t.nav.searchAria} →</a>
+    </div>
+  </dialog>
+</div>
+<script>
+  import "../spatial/start";
+</script>

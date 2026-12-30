@@ -99,11 +99,29 @@ const nodeData = JSON.stringify(nodes).replaceAll("<", "\\u003c");
 
   const start = () => {
     rootWindow.__contentConstellationCleanup?.();
+    delete rootWindow.__contentConstellationCleanup;
     const canvas = document.getElementById(
       "content-constellation"
     ) as HTMLCanvasElement | null;
     if (!canvas) return;
-    if (!eligibility.matches) {
+    // Avoid allocating a second WebGL context while the homepage selects a renderer.
+    const landing = document.getElementById("hero") && !location.hash;
+    let preference: string | null = null;
+    try {
+      preference = localStorage.getItem("cmwen.renderer");
+    } catch {
+      /* optional storage */
+    }
+    if (
+      landing ||
+      preference === "html" ||
+      preference === "lite" ||
+      (navigator as Navigator & { connection?: { saveData: boolean } })
+        .connection?.saveData ||
+      document.hidden ||
+      document.body.hasAttribute("data-quiet") ||
+      !eligibility.matches
+    ) {
       canvas.dataset.constellationState = "disabled";
       return;
     }
@@ -189,6 +207,7 @@ const nodeData = JSON.stringify(nodes).replaceAll("<", "\\u003c");
     const lineBuffer = context.createBuffer();
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
     let frame = 0;
+    let until = performance.now() + 2600;
     let width = 0;
     let height = 0;
     let points: Point[] = [];
@@ -199,6 +218,8 @@ const nodeData = JSON.stringify(nodes).replaceAll("<", "\\u003c");
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       context.viewport(0, 0, canvas.width, canvas.height);
+      until = performance.now() + 2600;
+      if (!frame) frame = requestAnimationFrame(draw);
     };
     const draw = (time: number) => {
       rootWindow.__contentConstellationFrame = time;
@@ -363,17 +384,25 @@ const nodeData = JSON.stringify(nodes).replaceAll("<", "\\u003c");
       context.enableVertexAttribArray(brightness);
       context.vertexAttribPointer(brightness, 1, context.FLOAT, false, 16, 12);
       context.drawArrays(context.POINTS, 0, points.length);
-      frame = requestAnimationFrame(draw);
+      frame = time < until ? requestAnimationFrame(draw) : 0;
     };
     resize();
     window.addEventListener("resize", resize);
-    frame = requestAnimationFrame(draw);
     rootWindow.__contentConstellationCleanup = () => {
       cancelAnimationFrame(frame);
       frame = 0;
       delete rootWindow.__contentConstellationFrame;
       delete rootWindow.__contentConstellationCurrentSlug;
       window.removeEventListener("resize", resize);
+      context.deleteBuffer(pointBuffer);
+      context.deleteBuffer(lineBuffer);
+      for (const shader of [
+        pointShader,
+        pixelShader,
+        lineVertexShader,
+        linePixelShader,
+      ])
+        context.deleteShader(shader);
       context.deleteProgram(program);
       context.deleteProgram(lineProgram);
       canvas.dataset.constellationState = "disabled";
@@ -384,6 +413,11 @@ const nodeData = JSON.stringify(nodes).replaceAll("<", "\\u003c");
     "(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
   );
   eligibility.addEventListener("change", start);
+  document.addEventListener("spatial-change", start);
+  document.addEventListener("visibilitychange", start);
+  document.addEventListener("astro:before-swap", () =>
+    rootWindow.__contentConstellationCleanup?.()
+  );
   document.addEventListener("astro:page-load", start);
   start();
 </script>

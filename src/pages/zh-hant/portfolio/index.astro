@@ -1,4 +1,6 @@
 ---
+import ProjectHeading from "@components/ProjectHeading.astro";
+import { projects } from "@data/projects";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
@@ -7,6 +9,7 @@ import { SITE } from "@config";
 import { messages } from "@i18n/dict";
 
 const lang = "zh-hant" as const;
+const catalog = projects(lang);
 const t = messages[lang];
 const title = t.nav.portfolio;
 const description = "個人應用、嵌入式裝置與 MCP 伺服器的簡要作品集。";
@@ -26,19 +29,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <section class="mb-8 space-y-5">
       <h2 class="mb-2 text-2xl font-semibold tracking-wide">嵌入式裝置</h2>
       <div class="rounded-md border border-skin-line bg-skin-card p-4">
-        <h3 class="text-lg font-semibold">
-          <a
-            class="text-skin-accent hover:underline"
-            href="https://cmwen.dev/FNK0104B/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            FNK0104B — ESP32-S3 韌體實驗專案
-          </a>
-        </h3>
-        <p class="mt-1 text-sm text-skin-muted">
-          透過 AI 協作，把 Freenove 觸控開發板做成自己用得上的小工具。從顯示、觸控、網路與音訊的獨立實驗，逐步組合出呈現用量和 agent 活動、支援語音控制的 Codex 桌上儀表板。專案指南記錄設定方式、實機驗證結果與待確認項目。
-        </p>
+        <ProjectHeading id="FNK0104B" project={catalog["FNK0104B"]} />
         <div class="mt-2 text-sm">
           <span class="font-medium">技術堆疊：</span>
           <ul class="mt-1 list-disc pl-5">
@@ -58,7 +49,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         <p class="mt-2 text-sm">
           <a
             class="text-skin-accent hover:underline"
-            href="/zh-hant/posts/a-small-esp32-board-and-opportunity-ai/">閱讀這個專案的心得</a
+            href="/zh-hant/posts/a-small-esp32-board-and-opportunity-ai/"
+            >閱讀這個專案的心得</a
           >
         </p>
       </div>
@@ -68,20 +60,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <h2 class="mb-2 text-2xl font-semibold tracking-wide">PWA 應用</h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/learn-japanese/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              日語學習 (Kanji-Go)
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個用於學習基礎日語（平假名、片假名和必備詞彙）的漸進式網頁應用，
-            具有離線優先體驗和卡片學習功能。
-          </p>
+          <ProjectHeading
+            id="learn-japanese"
+            project={catalog["learn-japanese"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -100,19 +82,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/text-editor-pwa/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              文字編輯器 PWA
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個輕量級、支援離線的文字編輯器漸進式網頁應用，具有自動儲存、深色模式和本地儲存功能。適合快速筆記和草稿，無需雲端依賴。
-          </p>
+          <ProjectHeading
+            id="text-editor-pwa"
+            project={catalog["text-editor-pwa"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -131,20 +104,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/project-initiator"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              project-initiator — 專案啟動範本
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一組輕量範本與工具，可快速建立新專案的基本結構，包含 TypeScript
-            設定、Lint/格式化和 CI 範例。
-          </p>
+          <ProjectHeading
+            id="project-initiator"
+            project={catalog["project-initiator"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -163,20 +126,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/podcast-pwa/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Podcast 播放器應用（開發中）
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個輕量級可安裝的 PWA，用於透過 RSS 訂閱播客、
-            管理播放清單和離線收聽。
-          </p>
+          <ProjectHeading id="podcast-pwa" project={catalog["podcast-pwa"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -199,19 +149,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/home-energy-simulator/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Home Energy Simulator（家庭能源模擬器）
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個互動式教育工具，用於學習和模擬住宅電氣系統。包含系統設計、負載計算、場景模擬、教育協議和能源效率策略，支援可分享的配置設定。
-          </p>
+          <ProjectHeading
+            id="home-energy-simulator"
+            project={catalog["home-energy-simulator"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -232,19 +173,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/novated-lease-calculator/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Novated Lease Calculator（澳洲融資租賃計算器）
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個綜合性的漸進式網頁應用，用於了解和計算澳洲融資租賃。功能包括互動式計算、稅務儲蓄估算、官方資源連結，以及強有力的教育免責聲明，支援深色/淺色主題。
-          </p>
+          <ProjectHeading
+            id="novated-lease-calculator"
+            project={catalog["novated-lease-calculator"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -272,20 +204,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/github-dashboard/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub Dashboard
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個用於專案控管的靜態 GitHub 儀表板 PWA，支援 GitHub Pages 部署的
-            mock data，也可在提供 token 時透過 Octokit 存取即時 GitHub API。
-          </p>
+          <ProjectHeading
+            id="github-dashboard"
+            project={catalog["github-dashboard"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -306,21 +228,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/ai-portfolio/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              AI Portfolio
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個以媒體為核心的 AI 作品與實驗側邊作品集，記錄 AI
-            生成內容、實驗和進度，搭配型別化內容 metadata 與靜態 GitHub Pages
-            部署。
-          </p>
+          <ProjectHeading id="ai-portfolio" project={catalog["ai-portfolio"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -341,20 +249,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/locallink/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LocalLink
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個本地優先的工作站編排儀表板與 MCP 伺服器，讓本地工具與 AI
-            代理程式可以檢查設定、分配連接埠，並觸發服務生命週期動作。
-          </p>
+          <ProjectHeading id="locallink" project={catalog["locallink"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -380,21 +275,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <h2 class="mb-2 text-2xl font-semibold tracking-wide">CLI 應用程式</h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://www.npmjs.com/package/@cmwen/todo-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @cmwen/todo-app — 多模式待辦事項應用
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個全面的待辦事項 CLI 應用，具有三種模式：傳統命令列介面、
-            具備即時更新的現代網頁 UI，以及用於 AI 代理程式整合的 MCP 伺服器。
-            單一執行檔編排多種介面。
-          </p>
+          <ProjectHeading id="todo-app" project={catalog["todo-app"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -415,21 +296,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://www.npmjs.com/package/@cmwen/sdlc-agents"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @cmwen/sdlc-agents — 敏捷式 SDLC 代理程式
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個輕量級、角色導向的敏捷式軟體開發生命週期工具，通過多個專門的 AI
-            代理程式協作，
-            提供強大的可追溯性和人工監督。包含七個專業代理程式：研究、視野、產品、設計、執行、品保和治理。
-          </p>
+          <ProjectHeading id="sdlc-agents" project={catalog["sdlc-agents"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -455,21 +322,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <h2 class="mb-2 text-2xl font-semibold tracking-wide">MCP 伺服器</h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://www.npmjs.com/package/@cmwen/min-kb-mcp"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @cmwen/min-kb-mcp — 極簡知識庫 MCP
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個基於檔案的極簡知識庫伺服器，透過模型上下文協定為 AI
-            代理程式提供服務。 使用 Markdown 檔案和 WASM SQLite 索引，可選
-            FTS5。
-          </p>
+          <ProjectHeading id="min-kb-mcp" project={catalog["min-kb-mcp"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -489,21 +342,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://www.npmjs.com/package/@cmwen/min-n8n-mcp"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @cmwen/min-n8n-mcp — n8n MCP 伺服器
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個基於 TypeScript 的 MCP 伺服器，將 n8n 工作流程管理作為工具
-            提供給 AI 代理程式。提供 STDIO 和 HTTP
-            模式，具備強健的錯誤處理和型別結構描述。
-          </p>
+          <ProjectHeading id="min-n8n-mcp" project={catalog["min-n8n-mcp"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -528,20 +367,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <h2 class="mb-2 text-2xl font-semibold tracking-wide">瀏覽器擴充功能</h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/own-browse"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Own-Browse — 注重隱私的瀏覽器擴充功能
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個瀏覽器擴充功能，透過注重隱私的功能和可自訂快捷鍵來增強您的瀏覽體驗。使用現代
-            Web 擴充 API 建構，支援跨瀏覽器相容性。
-          </p>
+          <ProjectHeading id="own-browse" project={catalog["own-browse"]} />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -568,20 +394,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/min-webview-browser"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              min WebView Browser
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個實驗性的原生 macOS 瀏覽器外殼，移除傳統瀏覽器外框，並將
-            Spaces、分頁群組、固定頁面捷徑、follow-ups 與 LLM 工作區集中在持久側邊欄。
-          </p>
+          <ProjectHeading
+            id="min-webview-browser"
+            project={catalog["min-webview-browser"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -602,19 +418,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/private-chat-hub-tauri"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.privateChatHubDesktopTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.privateChatHubDesktopDescription}
-          </p>
+          <ProjectHeading
+            id="private-chat-hub-tauri"
+            project={catalog["private-chat-hub-tauri"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">
@@ -643,20 +450,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       </h2>
       <div class="space-y-4">
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/quick-log-app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Quick Log — 標籤優先的快速記錄（Android）
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個僅支援 Android 的標籤優先快速記錄應用，可選擇啟用定位追蹤。使用
-            Flutter 建構，強調快速捕捉與裝置端資料儲存。
-          </p>
+          <ProjectHeading
+            id="quick-log-app"
+            project={catalog["quick-log-app"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -695,20 +492,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/prompt-loop-app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Prompt Loop — AI 輔助刻意練習循環（Android）
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            以 Flutter 打造的 Android 刻意練習應用：結構化練習、進度追蹤，以及
-            BYOK（自帶金鑰）流程，搭配你偏好的 LLM 取得回饋。
-          </p>
+          <ProjectHeading
+            id="prompt-loop-app"
+            project={catalog["prompt-loop-app"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -749,19 +536,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://cmwen.github.io/read-forge-app/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ReadForge — 本地優先 AI 書籍生成與閱讀器（Android）
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個本地優先的書籍生成與閱讀應用，支援多語系介面、可自訂寫作偏好，以及舒適的閱讀器體驗；資料完全由你掌控。
-          </p>
+          <ProjectHeading
+            id="read-forge-app"
+            project={catalog["read-forge-app"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -802,22 +580,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/private-chat-hub"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Private Chat Hub — 通用 AI 聊天平台
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個通用的 Android 聊天應用，支援 AI
-            模型的完整系列：本地裝置模型（隱私優先），自託管
-            Ollama（控制力），以及雲端 API（OpenAI、Anthropic、Google
-            AI，方便度）。功能包括離線功能、網頁搜尋並顯示參考來源、對話管理、專案工作區、視覺支援，以及智能備用方案。
-          </p>
+          <ProjectHeading
+            id="private-chat-hub"
+            project={catalog["private-chat-hub"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -838,20 +604,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/gamify-tax-deduction"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Gamify Tax Deduction — 遊戲化收據追蹤器
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            一個 Android
-            應用程式，透過遊戲化設計鼓勵使用者保留收據以進行稅務扣除。透過遊戲機制和獎勵系統，讓稅務文件記錄變得有趣。
-          </p>
+          <ProjectHeading
+            id="gamify-tax-deduction"
+            project={catalog["gamify-tax-deduction"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">技術堆疊：</span>
             <ul class="mt-1 list-disc pl-5">
@@ -871,19 +627,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
 
         <div class="rounded-md border border-skin-line bg-skin-card p-4">
-          <h3 class="text-lg font-semibold">
-            <a
-              class="text-skin-accent hover:underline"
-              href="https://github.com/cmwen/every-pay-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.portfolio.projects.everyPayAppTitle}
-            </a>
-          </h3>
-          <p class="mt-1 text-sm text-skin-muted">
-            {t.portfolio.projects.everyPayAppDescription}
-          </p>
+          <ProjectHeading
+            id="every-pay-app"
+            project={catalog["every-pay-app"]}
+          />
           <div class="mt-2 text-sm">
             <span class="font-medium">{t.toolbox.common.techStack}</span>
             <ul class="mt-1 list-disc pl-5">

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { introductions } from "@data/introductions";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
@@ -57,13 +58,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         <span class="sr-only">RSS Feed</span>
       </a>
 
-      <p class="my-2">
-        Highly motivated Tech Lead known for taking initiative and driving
-        results. Passionate about sharing knowledge and inspiring productivity.
-        Possesses a pragmatic approach to solving problems, crafting efficient
-        solutions, and prioritizing transparency in team collaboration. Eager to
-        tackle new challenges and continuously improve processes.
-      </p>
+      <p class="my-2">{introductions[lang]}</p>
       <!-- <p>
         Read the blog posts or check
         <LinkButton

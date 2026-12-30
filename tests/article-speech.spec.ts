@@ -70,7 +70,7 @@ test("English narration is opt in and browser speech supports speed and stop", a
   ).toHaveCount(0);
 });
 
-test("failed Phonon initialization offers browser fallback", async ({
+test("failed Phonon initialization offers browser fallback", { tag: "@audio-playback" }, async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -116,7 +116,7 @@ test("browser with no English voices explains how to recover", async ({
 });
 
 for (const speed of [1, 1.5, 2, 0.75]) {
-  test(`continuous speech has no dropouts and preserves pitch at ${speed}×`, async ({
+  test(`continuous speech has no dropouts and preserves pitch at ${speed}×`, { tag: "@audio-playback" }, async ({
     page,
   }) => {
     const { readFile, cp } = await import("node:fs/promises");
